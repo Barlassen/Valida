@@ -1,0 +1,900 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Infrastructure Diversity Crisis - Valida Demo</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Inter', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #0c0a0f 0%, #1a0b2e 25%, #16213e 50%, #0f3460 75%, #533483 100%);
+            background-size: 400% 400%;
+            animation: gradientShift 20s ease infinite;
+            color: #f8fafc;
+            line-height: 1.6;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+        
+        @keyframes gradientShift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        .header {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(25px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 24px;
+            padding: 50px;
+            margin-bottom: 40px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4), 0 0 0 1px rgba(255, 255, 255, 0.05);
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+            animation: shimmer 3s infinite;
+        }
+        
+        @keyframes shimmer {
+            0% { left: -100%; }
+            100% { left: 100%; }
+        }
+        
+        .header h1 {
+            background: linear-gradient(135deg, #f59e0b, #d97706, #b45309);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-size: 3.5rem;
+            margin-bottom: 20px;
+            font-weight: 900;
+            text-shadow: 0 0 40px rgba(245, 158, 11, 0.6);
+            position: relative;
+            z-index: 1;
+            letter-spacing: -0.02em;
+        }
+        
+        .header p {
+            color: #64748b;
+            font-size: 1.1rem;
+        }
+        
+        .back-button {
+            display: inline-block;
+            background: #1e40af;
+            color: white;
+            text-decoration: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            transition: background 0.3s ease;
+        }
+        
+        .back-button:hover {
+            background: #1d4ed8;
+        }
+        
+        .scenario-card {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 20px;
+            padding: 35px;
+            margin-bottom: 30px;
+            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.3), 0 0 0 1px rgba(255, 255, 255, 0.02);
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .scenario-card:hover {
+            transform: translateY(-8px) scale(1.02);
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4), 0 0 0 1px rgba(245, 158, 11, 0.2);
+            border-color: rgba(245, 158, 11, 0.3);
+            background: rgba(255, 255, 255, 0.05);
+        }
+        
+        .scenario-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: linear-gradient(90deg, #f59e0b, #d97706, #b45309);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+        
+        .scenario-card:hover::before {
+            opacity: 1;
+        }
+        
+        .scenario-card h3 {
+            color: #f8fafc;
+            margin-bottom: 25px;
+            font-size: 1.4rem;
+            font-weight: 700;
+        }
+        
+        .scenario-card p {
+            color: #f8fafc;
+            margin-bottom: 15px;
+            line-height: 1.6;
+        }
+        
+        .timeline {
+            position: relative;
+            padding-left: 30px;
+        }
+        
+        .timeline::before {
+            content: '';
+            position: absolute;
+            left: 15px;
+            top: 0;
+            bottom: 0;
+            width: 2px;
+            background: #e2e8f0;
+        }
+        
+        .timeline-item {
+            position: relative;
+            margin-bottom: 30px;
+            padding-left: 20px;
+        }
+        
+        .timeline-item::before {
+            content: '';
+            position: absolute;
+            left: -8px;
+            top: 5px;
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: #1e40af;
+        }
+        
+        .timeline-item.danger::before {
+            background: #dc2626;
+        }
+        
+        .timeline-item.success::before {
+            background: #059669;
+        }
+        
+        .timeline-item.warning::before {
+            background: #d97706;
+        }
+        
+        .timeline-time {
+            font-weight: 700;
+            color: #f1f5f9;
+            font-size: 0.9rem;
+            margin-bottom: 5px;
+        }
+        
+        .timeline-title {
+            font-weight: 700;
+            color: #f8fafc;
+            margin-bottom: 8px;
+        }
+        
+        .timeline-description {
+            color: #e2e8f0;
+            margin-bottom: 10px;
+        }
+        
+        .scenario-card .timeline-time {
+            color: #f1f5f9;
+        }
+        
+        .scenario-card .timeline-title {
+            color: #f8fafc;
+        }
+        
+        .scenario-card .timeline-description {
+            color: #e2e8f0;
+        }
+        
+        .status-badge {
+            display: inline-block;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            margin-right: 8px;
+        }
+        
+        .status-success {
+            background: rgba(16, 185, 129, 0.2);
+            color: #f8fafc;
+            border: 1px solid rgba(16, 185, 129, 0.3);
+        }
+        
+        .status-danger {
+            background: rgba(239, 68, 68, 0.2);
+            color: #f8fafc;
+            border: 1px solid rgba(239, 68, 68, 0.3);
+        }
+        
+        .status-warning {
+            background: rgba(245, 158, 11, 0.2);
+            color: #f8fafc;
+            border: 1px solid rgba(245, 158, 11, 0.3);
+        }
+        
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin: 20px 0;
+        }
+        
+        .metric-card {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+        
+        .metric-card:hover {
+            transform: translateY(-5px);
+            background: rgba(255, 255, 255, 0.15);
+            border-color: rgba(255, 255, 255, 0.3);
+        }
+        
+        .metric-value {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: #f97316;
+            margin-bottom: 5px;
+            text-shadow: 0 0 10px rgba(249, 115, 22, 0.3);
+        }
+
+        /* Chart Styles for Demo Pages */
+        .chart-container {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 20px;
+            margin: 20px 0;
+        }
+
+        .chart-title {
+            color: #f8fafc;
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+
+        .chart-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin: 20px 0;
+        }
+
+        .chart-item {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            padding: 15px;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 4px;
+            overflow: hidden;
+            margin: 10px 0;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #f59e0b, #d97706);
+            border-radius: 4px;
+            transition: width 0.3s ease;
+        }
+
+        .progress-fill.success {
+            background: linear-gradient(90deg, #10b981, #059669);
+        }
+
+        .progress-fill.danger {
+            background: linear-gradient(90deg, #ef4444, #dc2626);
+        }
+
+        .chart-legend {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 8px;
+            font-size: 0.8rem;
+            color: #94a3b8;
+        }
+
+        .mini-chart {
+            height: 60px;
+            background: linear-gradient(45deg, rgba(245, 158, 11, 0.1), rgba(217, 119, 6, 0.1));
+            border-radius: 6px;
+            position: relative;
+            overflow: hidden;
+            margin: 10px 0;
+        }
+
+        .mini-chart::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(90deg, transparent 0%, rgba(245, 158, 11, 0.3) 25%, rgba(217, 119, 6, 0.3) 50%, rgba(180, 83, 9, 0.3) 75%, transparent 100%);
+            animation: chartFlow 3s ease-in-out infinite;
+        }
+
+        @keyframes chartFlow {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+        }
+
+        .trend-indicator {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            margin-top: 8px;
+        }
+
+        .trend-up {
+            color: #10b981;
+        }
+
+        .trend-down {
+            color: #ef4444;
+        }
+
+        .trend-stable {
+            color: #6b7280;
+        }
+        
+        .metric-label {
+            color: #f8fafc;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            font-weight: 600;
+        }
+        
+        .provider-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+        
+        .provider-card {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+        
+        .provider-card.offline {
+            background: rgba(239, 68, 68, 0.2);
+            border-color: rgba(239, 68, 68, 0.3);
+        }
+        
+        .provider-card.online {
+            background: rgba(16, 185, 129, 0.2);
+            border-color: rgba(16, 185, 129, 0.3);
+        }
+        
+        .scenario-card strong {
+            color: #f8fafc;
+            font-weight: 700;
+        }
+        
+        .scenario-card span {
+            color: #e2e8f0;
+        }
+        
+        .provider-name {
+            font-weight: 600;
+            margin-bottom: 5px;
+            color: #f8fafc;
+        }
+        
+        .provider-status {
+            font-size: 0.9rem;
+            color: #e2e8f0;
+        }
+        
+        .code-block {
+            background: #1e293b;
+            color: #e2e8f0;
+            padding: 15px;
+            border-radius: 8px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9rem;
+            margin: 15px 0;
+            overflow-x: auto;
+        }
+        
+        .language-selector {
+            display: flex;
+            gap: 5px;
+        }
+        
+        .lang-btn {
+            background: #f1f5f9;
+            border: 1px solid #e2e8f0;
+            color: #64748b;
+            padding: 8px 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+        
+        .lang-btn:hover {
+            background: #e2e8f0;
+            color: #334155;
+        }
+        
+        .lang-btn.active {
+            background: #1e40af;
+            color: white;
+            border-color: #1e40af;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                <a href="dashboard.html" class="back-button" data-translate="back_button">← Back to Dashboard</a>
+                <div class="language-selector">
+                    <button class="lang-btn active" onclick="changeLanguage('en')" id="lang-en">EN</button>
+                    <button class="lang-btn" onclick="changeLanguage('tr')" id="lang-tr">TR</button>
+                </div>
+            </div>
+            <h1 data-translate="title">⚠️ Infrastructure Diversity Crisis</h1>
+            <p data-translate="subtitle">Simulating AWS outage affecting 80% of validators</p>
+        </div>
+        
+        <div class="scenario-card">
+            <h3 data-translate="scenario_overview">📋 Scenario Overview</h3>
+            <p data-translate="scenario_description">A major AWS us-east-1 region outage affects 8 out of 10 validators, creating a critical infrastructure diversity crisis. Valida's failover system must automatically coordinate backup validators across different cloud providers.</p>
+        </div>
+        
+        <div class="scenario-card">
+            <h3 data-translate="crisis_timeline">⏰ Crisis Timeline</h3>
+            <div class="timeline">
+                <div class="timeline-item warning">
+                    <div class="timeline-time" data-translate="t_minus_5">T-5 minutes</div>
+                    <div class="timeline-title" data-translate="aws_status">AWS Status Page Update</div>
+                    <div class="timeline-description" data-translate="aws_status_desc">AWS reports "investigating increased error rates" in us-east-1 region. Valida monitoring system begins tracking validator connectivity.</div>
+                    <span class="status-badge status-warning" data-translate="monitoring">MONITORING</span>
+                </div>
+                
+                <div class="timeline-item danger">
+                    <div class="timeline-time" data-translate="t_plus_0">T+0 minutes</div>
+                    <div class="timeline-title" data-translate="massive_outage">Massive Validator Outage</div>
+                    <div class="timeline-description" data-translate="massive_outage_desc">8 out of 10 validators go offline simultaneously due to AWS infrastructure failure. Only 2 validators remain active.</div>
+                    <span class="status-badge status-danger" data-translate="crisis">CRISIS</span>
+                </div>
+                
+                <div class="timeline-item danger">
+                    <div class="timeline-time" data-translate="t_plus_30">T+30 seconds</div>
+                    <div class="timeline-title" data-translate="emergency_protocol">Emergency Protocol Triggered</div>
+                    <div class="timeline-description" data-translate="emergency_protocol_desc">Valida system detects critical validator count drop below safety threshold and triggers emergency response protocol.</div>
+                    <span class="status-badge status-danger" data-translate="emergency">EMERGENCY</span>
+                </div>
+                
+                <div class="timeline-item success">
+                    <div class="timeline-time" data-translate="t_plus_1">T+1 minute</div>
+                    <div class="timeline-title" data-translate="backup_activated">Backup Validators Activated</div>
+                    <div class="timeline-description" data-translate="backup_activated_desc">System automatically activates 6 backup validators running on GCP, Azure, and DigitalOcean infrastructure.</div>
+                    <span class="status-badge status-success" data-translate="failover">FAILOVER</span>
+                </div>
+                
+                <div class="timeline-item success">
+                    <div class="timeline-time" data-translate="t_plus_2">T+2 minutes</div>
+                    <div class="timeline-title" data-translate="geographic_redistribution">Geographic Redistribution</div>
+                    <div class="timeline-description" data-translate="geographic_redistribution_desc">Validators are redistributed across 5 different geographic regions to prevent single points of failure.</div>
+                    <span class="status-badge status-success" data-translate="redistributed">REDISTRIBUTED</span>
+                </div>
+                
+                <div class="timeline-item success">
+                    <div class="timeline-time" data-translate="t_plus_3">T+3 minutes</div>
+                    <div class="timeline-title" data-translate="network_stability">Network Stability Restored</div>
+                    <div class="timeline-description" data-translate="network_stability_desc">Validator count returns to 8 active validators across multiple providers. Network security is restored.</div>
+                    <span class="status-badge status-success" data-translate="stable">STABLE</span>
+                </div>
+                
+                <div class="timeline-item success">
+                    <div class="timeline-time" data-translate="t_plus_5">T+5 minutes</div>
+                    <div class="timeline-title" data-translate="full_recovery">Full Recovery Achieved</div>
+                    <div class="timeline-description" data-translate="full_recovery_desc">All critical functions restored. System continues operating normally with improved infrastructure diversity.</div>
+                    <span class="status-badge status-success" data-translate="recovered">RECOVERED</span>
+                </div>
+            </div>
+        </div>
+        
+        <div class="scenario-card">
+            <h3 data-translate="provider_status">☁️ Infrastructure Provider Status</h3>
+            <div class="provider-grid">
+                <div class="provider-card offline">
+                    <div class="provider-name">AWS us-east-1</div>
+                    <div class="provider-status">❌ <span data-translate="offline">OFFLINE</span> (8 <span data-translate="validators">validators</span>)</div>
+                </div>
+                <div class="provider-card online">
+                    <div class="provider-name" data-translate="provider_google">Google Cloud</div>
+                    <div class="provider-status">✅ <span data-translate="online">ONLINE</span> (3 <span data-translate="validators">validators</span>)</div>
+                </div>
+                <div class="provider-card online">
+                    <div class="provider-name" data-translate="provider_azure">Microsoft Azure</div>
+                    <div class="provider-status">✅ <span data-translate="online">ONLINE</span> (2 <span data-translate="validators">validators</span>)</div>
+                </div>
+                <div class="provider-card online">
+                    <div class="provider-name" data-translate="provider_digital">DigitalOcean</div>
+                    <div class="provider-status">✅ <span data-translate="online">ONLINE</span> (1 <span data-translate="validator">validator</span>)</div>
+                </div>
+                <div class="provider-card online">
+                    <div class="provider-name" data-translate="provider_hetzner">Hetzner</div>
+                    <div class="provider-status">✅ <span data-translate="online">ONLINE</span> (2 <span data-translate="validators">validators</span>)</div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="scenario-card">
+            <h3 data-translate="recovery_metrics">📊 Recovery Metrics</h3>
+            <div class="metrics-grid">
+                <div class="metric-card">
+                    <div class="metric-value">5 dk</div>
+                    <div class="metric-label" data-translate="recovery_time">Recovery Time</div>
+                    <div class="trend-indicator trend-up">
+                        <span>⚡</span> <span data-translate="fast_recovery">Fast Recovery</span>
+                    </div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-value">80%</div>
+                    <div class="metric-label" data-translate="validators_affected">Validators Affected</div>
+                    <div class="trend-indicator trend-down">
+                        <span>⚠</span> <span data-translate="high_impact">High Impact</span>
+                    </div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-value">5</div>
+                    <div class="metric-label" data-translate="cloud_providers">Cloud Providers</div>
+                    <div class="trend-indicator trend-stable">
+                        <span>☁️</span> <span data-translate="diversified">Diversified</span>
+                    </div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-value">$0</div>
+                    <div class="metric-label" data-translate="user_impact">User Impact</div>
+                    <div class="trend-indicator trend-stable">
+                        <span>✅</span> <span data-translate="no_damage">No Damage</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Infrastructure Health Analysis -->
+            <div class="chart-container">
+                <div class="chart-title" data-translate="infrastructure_health_analysis">🏥 Infrastructure Health Analysis</div>
+                <div class="chart-grid">
+                    <div class="chart-item">
+                        <div class="chart-title" data-translate="recovery_speed">Recovery Speed</div>
+                        <div class="progress-bar">
+                            <div class="progress-fill success" style="width: 90%"></div>
+                        </div>
+                        <div class="chart-legend">
+                            <span data-translate="excellent">Excellent</span>
+                            <span>90%</span>
+                        </div>
+                    </div>
+                    <div class="chart-item">
+                        <div class="chart-title" data-translate="failover_effectiveness">Failover Effectiveness</div>
+                        <div class="progress-bar">
+                            <div class="progress-fill success" style="width: 95%"></div>
+                        </div>
+                        <div class="chart-legend">
+                            <span data-translate="excellent">Excellent</span>
+                            <span>95%</span>
+                        </div>
+                    </div>
+                    <div class="chart-item">
+                        <div class="chart-title" data-translate="system_resilience">System Resilience</div>
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width: 85%"></div>
+                        </div>
+                        <div class="chart-legend">
+                            <span data-translate="very_good">Very Good</span>
+                            <span>85%</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recovery Timeline Visualization -->
+            <div class="chart-container">
+                <div class="chart-title" data-translate="recovery_timeline_visualization">⏰ Recovery Timeline Visualization</div>
+                <div class="chart-grid">
+                    <div class="chart-item">
+                        <div class="chart-title" data-translate="outage_progression">Outage Progression</div>
+                        <div class="mini-chart"></div>
+                        <div class="chart-legend">
+                            <span data-translate="real_time">Real-time</span>
+                            <span class="trend-down">-80%</span>
+                        </div>
+                    </div>
+                    <div class="chart-item">
+                        <div class="chart-title" data-translate="recovery_activation">Recovery Activation</div>
+                        <div class="mini-chart"></div>
+                        <div class="chart-legend">
+                            <span data-translate="real_time">Real-time</span>
+                            <span class="trend-up">+5min</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="scenario-card">
+            <h3 data-translate="technical_details">🔧 Technical Details</h3>
+            <p><strong data-translate="failure_point">Failure Point:</strong> <span data-translate="failure_point_desc">AWS us-east-1 region infrastructure outage</span></p>
+            <p><strong data-translate="detection_method">Detection Method:</strong> <span data-translate="detection_method_desc">Real-time validator heartbeat monitoring</span></p>
+            <p><strong data-translate="recovery_strategy">Recovery Strategy:</strong> <span data-translate="recovery_strategy_desc">Automated failover to geographically distributed backup validators</span></p>
+            
+            <div class="code-block">
+// Valida Failover Algorithm
+if (activeValidators < minRequiredValidators) {
+    triggerEmergencyFailover();
+    activateBackupValidators();
+    redistributeGeographically();
+    updateInfrastructureDiversity();
+}
+            </div>
+        </div>
+        
+        <div class="scenario-card">
+            <h3 data-translate="key_learnings">✅ Key Learnings</h3>
+            <ul style="padding-left: 20px; color: #64748b;">
+                <li data-translate="learning1">Infrastructure diversity is critical for validator resilience</li>
+                <li data-translate="learning2">Automated failover systems must respond within minutes</li>
+                <li data-translate="learning3">Geographic distribution prevents regional outages</li>
+                <li data-translate="learning4">Backup validators should be pre-configured and ready</li>
+            </ul>
+        </div>
+    </div>
+
+    <script>
+        // Language translations
+        const translations = {
+            en: {
+                title: "⚠️ Infrastructure Diversity Crisis",
+                subtitle: "Simulating AWS outage affecting 80% of validators",
+                scenario_overview: "📋 Scenario Overview",
+                scenario_description: "A major AWS us-east-1 region outage affects 8 out of 10 validators, creating a critical infrastructure diversity crisis. Valida's failover system must automatically coordinate backup validators across different cloud providers.",
+                crisis_timeline: "⏰ Crisis Timeline",
+                provider_status: "☁️ Infrastructure Provider Status",
+                recovery_metrics: "📊 Recovery Metrics",
+                technical_details: "🔧 Technical Details",
+                key_learnings: "✅ Key Learnings",
+                back_button: "← Back to Dashboard",
+                // Status badges
+                monitoring: "MONITORING",
+                crisis: "CRISIS",
+                emergency: "EMERGENCY",
+                failover: "FAILOVER",
+                redistributed: "REDISTRIBUTED",
+                stable: "STABLE",
+                recovered: "RECOVERED",
+                // Timeline times
+                t_minus_5: "T-5 minutes",
+                t_plus_0: "T+0 minutes",
+                t_plus_30: "T+30 seconds",
+                t_plus_1: "T+1 minute",
+                t_plus_2: "T+2 minutes",
+                t_plus_3: "T+3 minutes",
+                t_plus_5: "T+5 minutes",
+                // Provider status
+                online: "ONLINE",
+                offline: "OFFLINE",
+                validators: "validators",
+                validator: "validator",
+                provider_google: "Google Cloud",
+                provider_azure: "Microsoft Azure",
+                provider_digital: "DigitalOcean",
+                provider_hetzner: "Hetzner",
+                // Timeline items
+                aws_status: "AWS Status Page Update",
+                aws_status_desc: "AWS us-east-1 region reports 'investigating increased error rates'. Valida monitoring system begins tracking validator connectivity.",
+                massive_outage: "Massive Validator Outage",
+                massive_outage_desc: "8 out of 10 validators go offline simultaneously due to AWS infrastructure failure. Only 2 validators remain active.",
+                emergency_protocol: "Emergency Protocol Triggered",
+                emergency_protocol_desc: "Valida system detects validator count has dropped below security threshold and triggers emergency response protocol.",
+                backup_activated: "Backup Validators Activated",
+                backup_activated_desc: "System automatically activates 6 backup validators running on GCP, Azure, and DigitalOcean infrastructure.",
+                geographic_redistribution: "Geographic Redistribution",
+                geographic_redistribution_desc: "Validators are redistributed across 5 different geographic regions to prevent single points of failure.",
+                network_stability: "Network Stability Restored",
+                network_stability_desc: "Validator count returns to 8 active validators across multiple providers. Network security is restored.",
+                full_recovery: "Full Recovery Achieved",
+                full_recovery_desc: "All critical functions are restored. System continues normal operation with enhanced infrastructure diversity.",
+                // Metrics
+                recovery_time: "Recovery Time",
+                validators_affected: "Validators Affected",
+                cloud_providers: "Cloud Providers",
+                user_impact: "User Impact",
+                // Technical details
+                failure_point: "Failure Point:",
+                failure_point_desc: "AWS us-east-1 region infrastructure outage",
+                detection_method: "Detection Method:",
+                detection_method_desc: "Real-time validator heartbeat monitoring",
+                recovery_strategy: "Recovery Strategy:",
+                recovery_strategy_desc: "Automated failover to geographically distributed backup validators",
+                // Key learnings
+                learning1: "Infrastructure diversity is critical for validator resilience",
+                learning2: "Automated failover systems must respond within minutes",
+                learning3: "Geographic distribution prevents regional outages",
+                learning4: "Backup validators should be pre-configured and ready",
+                fast_recovery: "Fast Recovery",
+                high_impact: "High Impact",
+                diversified: "Diversified",
+                no_damage: "No Damage",
+                infrastructure_health_analysis: "🏥 Infrastructure Health Analysis",
+                recovery_speed: "Recovery Speed",
+                failover_effectiveness: "Failover Effectiveness",
+                system_resilience: "System Resilience",
+                recovery_timeline_visualization: "⏰ Recovery Timeline Visualization",
+                outage_progression: "Outage Progression",
+                real_time: "Real-time",
+                recovery_activation: "Recovery Activation"
+            },
+            tr: {
+                title: "⚠️ Altyapı Çeşitliliği Krizi",
+                subtitle: "Validatorların %80'ini etkileyen AWS kesintisi simülasyonu",
+                scenario_overview: "📋 Senaryo Genel Bakış",
+                scenario_description: "Büyük bir AWS us-east-1 bölge kesintisi, 10 validatorun 8'ini etkileyerek kritik bir altyapı çeşitliliği krizi yaratır. Valida'nın failover sistemi, farklı bulut sağlayıcıları arasında yedek validatorları otomatik olarak koordine etmelidir.",
+                crisis_timeline: "⏰ Kriz Zaman Çizelgesi",
+                provider_status: "☁️ Altyapı Sağlayıcı Durumu",
+                recovery_metrics: "📊 Kurtarma Metrikleri",
+                technical_details: "🔧 Teknik Detaylar",
+                key_learnings: "✅ Temel Öğrenimler",
+                back_button: "← Dashboard'a Dön",
+                // Timeline items
+                aws_status: "AWS Durum Sayfası Güncellemesi",
+                aws_status_desc: "AWS us-east-1 bölgesinde 'artmış hata oranlarını araştırıyor' raporu. Valida izleme sistemi validator bağlantısını takip etmeye başlar.",
+                massive_outage: "Büyük Validator Kesintisi",
+                massive_outage_desc: "AWS altyapı arızası nedeniyle 10 validatorun 8'i aynı anda çevrimdışı olur. Sadece 2 validator aktif kalır.",
+                emergency_protocol: "Acil Durum Protokolü Tetiklendi",
+                emergency_protocol_desc: "Valida sistemi kritik validator sayısının güvenlik eşiğinin altına düştüğünü tespit eder ve acil durum yanıt protokolünü tetikler.",
+                backup_activated: "Yedek Validatorlar Aktifleştirildi",
+                backup_activated_desc: "Sistem otomatik olarak GCP, Azure ve DigitalOcean altyapısında çalışan 6 yedek validatoru aktifleştirir.",
+                geographic_redistribution: "Coğrafi Yeniden Dağıtım",
+                geographic_redistribution_desc: "Validatorlar tek nokta arızasını önlemek için 5 farklı coğrafi bölgeye yeniden dağıtılır.",
+                network_stability: "Ağ Kararlılığı Restore Edildi",
+                network_stability_desc: "Validator sayısı birden fazla sağlayıcıda 8 aktif validatora döner. Ağ güvenliği restore edilir.",
+                full_recovery: "Tam Kurtarma Sağlandı",
+                full_recovery_desc: "Tüm kritik fonksiyonlar restore edildi. Sistem gelişmiş altyapı çeşitliliği ile normal çalışmaya devam eder.",
+                // Metrics
+                recovery_time: "Kurtarma Süresi",
+                validators_affected: "Etkilenen Validator",
+                cloud_providers: "Bulut Sağlayıcı",
+                user_impact: "Kullanıcı Etkisi",
+                // Technical details
+                failure_point: "Arıza Noktası:",
+                failure_point_desc: "AWS us-east-1 bölge altyapı kesintisi",
+                detection_method: "Tespit Yöntemi:",
+                detection_method_desc: "Gerçek zamanlı validator heartbeat izleme",
+                recovery_strategy: "Kurtarma Stratejisi:",
+                recovery_strategy_desc: "Coğrafi olarak dağıtılmış yedek validatorlara otomatik failover",
+                // Key learnings
+                learning1: "Altyapı çeşitliliği validator dayanıklılığı için kritiktir",
+                learning2: "Otomatik failover sistemleri dakikalar içinde yanıt vermelidir",
+                learning3: "Coğrafi dağıtım bölgesel kesintileri önler",
+                learning4: "Yedek validatorlar önceden yapılandırılmış ve hazır olmalıdır",
+                // Status badges
+                monitoring: "İZLEME",
+                crisis: "KRİZ",
+                emergency: "ACİL DURUM",
+                failover: "YEDEKLEME",
+                redistributed: "YENİDEN DAĞITILDI",
+                stable: "KARARLI",
+                recovered: "KURTARILDI",
+                // Timeline times
+                t_minus_5: "T-5 dakika",
+                t_plus_0: "T+0 dakika",
+                t_plus_30: "T+30 saniye",
+                t_plus_1: "T+1 dakika",
+                t_plus_2: "T+2 dakika",
+                t_plus_3: "T+3 dakika",
+                t_plus_5: "T+5 dakika",
+                // Provider status
+                online: "ÇEVRİMİÇİ",
+                offline: "ÇEVRİMDIŞI",
+                validators: "validator",
+                validator: "validator",
+                provider_google: "Google Cloud",
+                provider_azure: "Microsoft Azure",
+                provider_digital: "DigitalOcean",
+                provider_hetzner: "Hetzner",
+                fast_recovery: "Hızlı Kurtarma",
+                high_impact: "Yüksek Etki",
+                diversified: "Çeşitlendirilmiş",
+                no_damage: "Hasar Yok",
+                infrastructure_health_analysis: "🏥 Altyapı Sağlık Analizi",
+                recovery_speed: "Kurtarma Hızı",
+                failover_effectiveness: "Yedekleme Etkinliği",
+                system_resilience: "Sistem Dayanıklılığı",
+                recovery_timeline_visualization: "⏰ Kurtarma Zaman Çizelgesi Görselleştirmesi",
+                outage_progression: "Kesinti İlerlemesi",
+                real_time: "Gerçek Zamanlı",
+                recovery_activation: "Kurtarma Aktivasyonu"
+            }
+        };
+
+        let currentLanguage = 'en';
+
+        // Change language function
+        function changeLanguage(lang) {
+            currentLanguage = lang;
+            
+            // Update active button
+            document.querySelectorAll('.lang-btn').forEach(btn => btn.classList.remove('active'));
+            document.getElementById(`lang-${lang}`).classList.add('active');
+            
+            // Update all translatable elements
+            document.querySelectorAll('[data-translate]').forEach(element => {
+                const key = element.getAttribute('data-translate');
+                if (translations[lang] && translations[lang][key]) {
+                    element.textContent = translations[lang][key];
+                }
+            });
+        }
+
+        // Initialize language
+        changeLanguage('en');
+    </script>
+</body>
+</html>
+ 

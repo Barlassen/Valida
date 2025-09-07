@@ -1,0 +1,915 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Fraud Detection - Valida Demo</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Inter', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #0c0a0f 0%, #1a0b2e 25%, #16213e 50%, #0f3460 75%, #533483 100%);
+            background-size: 400% 400%;
+            animation: gradientShift 20s ease infinite;
+            color: #f8fafc;
+            line-height: 1.6;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+        
+        @keyframes gradientShift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        .header {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(25px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 24px;
+            padding: 50px;
+            margin-bottom: 40px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4), 0 0 0 1px rgba(255, 255, 255, 0.05);
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+            animation: shimmer 3s infinite;
+        }
+        
+        @keyframes shimmer {
+            0% { left: -100%; }
+            100% { left: 100%; }
+        }
+        
+        .header h1 {
+            background: linear-gradient(135deg, #a855f7, #7c3aed, #6d28d9);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-size: 3.5rem;
+            margin-bottom: 20px;
+            font-weight: 900;
+            text-shadow: 0 0 40px rgba(168, 85, 247, 0.6);
+            position: relative;
+            z-index: 1;
+            letter-spacing: -0.02em;
+        }
+        
+        .header p {
+            color: #64748b;
+            font-size: 1.1rem;
+        }
+        
+        .back-button {
+            display: inline-block;
+            background: #1e40af;
+            color: white;
+            text-decoration: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            transition: background 0.3s ease;
+        }
+        
+        .back-button:hover {
+            background: #1d4ed8;
+        }
+        
+        .scenario-card {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 20px;
+            padding: 35px;
+            margin-bottom: 30px;
+            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.3), 0 0 0 1px rgba(255, 255, 255, 0.02);
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .scenario-card:hover {
+            transform: translateY(-8px) scale(1.02);
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4), 0 0 0 1px rgba(168, 85, 247, 0.2);
+            border-color: rgba(168, 85, 247, 0.3);
+            background: rgba(255, 255, 255, 0.05);
+        }
+        
+        .scenario-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: linear-gradient(90deg, #a855f7, #7c3aed, #6d28d9);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+        
+        .scenario-card:hover::before {
+            opacity: 1;
+        }
+        
+        .scenario-card h3 {
+            color: #f8fafc;
+            margin-bottom: 25px;
+            font-size: 1.4rem;
+            font-weight: 700;
+        }
+        
+        .scenario-card p {
+            color: #f8fafc;
+            margin-bottom: 15px;
+            line-height: 1.6;
+        }
+        
+        .timeline {
+            position: relative;
+            padding-left: 30px;
+        }
+        
+        .timeline::before {
+            content: '';
+            position: absolute;
+            left: 15px;
+            top: 0;
+            bottom: 0;
+            width: 2px;
+            background: #e2e8f0;
+        }
+        
+        .timeline-item {
+            position: relative;
+            margin-bottom: 30px;
+            padding-left: 20px;
+        }
+        
+        .timeline-item::before {
+            content: '';
+            position: absolute;
+            left: -8px;
+            top: 5px;
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: #1e40af;
+        }
+        
+        .timeline-item.danger::before {
+            background: #dc2626;
+        }
+        
+        .timeline-item.success::before {
+            background: #059669;
+        }
+        
+        .timeline-item.warning::before {
+            background: #d97706;
+        }
+        
+        .timeline-item.ai::before {
+            background: #7c3aed;
+        }
+        
+        .timeline-time {
+            font-weight: 700;
+            color: #f1f5f9;
+            font-size: 0.9rem;
+            margin-bottom: 5px;
+        }
+        
+        .timeline-title {
+            font-weight: 700;
+            color: #f8fafc;
+            margin-bottom: 8px;
+        }
+        
+        .timeline-description {
+            color: #e2e8f0;
+            margin-bottom: 10px;
+        }
+        
+        .scenario-card .timeline-time {
+            color: #f1f5f9;
+        }
+        
+        .scenario-card .timeline-title {
+            color: #f8fafc;
+        }
+        
+        .scenario-card .timeline-description {
+            color: #e2e8f0;
+        }
+        
+        .status-badge {
+            display: inline-block;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            margin-right: 8px;
+        }
+        
+        .status-success {
+            background: rgba(16, 185, 129, 0.2);
+            color: #f8fafc;
+            border: 1px solid rgba(16, 185, 129, 0.3);
+        }
+        
+        .status-danger {
+            background: rgba(239, 68, 68, 0.2);
+            color: #f8fafc;
+            border: 1px solid rgba(239, 68, 68, 0.3);
+        }
+        
+        .status-warning {
+            background: rgba(245, 158, 11, 0.2);
+            color: #f8fafc;
+            border: 1px solid rgba(245, 158, 11, 0.3);
+        }
+        
+        .status-ai {
+            background: rgba(139, 92, 246, 0.2);
+            color: #f8fafc;
+            border: 1px solid rgba(139, 92, 246, 0.3);
+        }
+        
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin: 20px 0;
+        }
+        
+        .metric-card {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+        
+        .metric-card:hover {
+            transform: translateY(-5px);
+            background: rgba(255, 255, 255, 0.15);
+            border-color: rgba(255, 255, 255, 0.3);
+        }
+        
+        .metric-value {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: #f97316;
+            margin-bottom: 5px;
+            text-shadow: 0 0 10px rgba(249, 115, 22, 0.3);
+        }
+
+        /* Chart Styles for Demo Pages */
+        .chart-container {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 20px;
+            margin: 20px 0;
+        }
+
+        .chart-title {
+            color: #f8fafc;
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+
+        .chart-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin: 20px 0;
+        }
+
+        .chart-item {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            padding: 15px;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 4px;
+            overflow: hidden;
+            margin: 10px 0;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #8b5cf6, #7c3aed);
+            border-radius: 4px;
+            transition: width 0.3s ease;
+        }
+
+        .progress-fill.success {
+            background: linear-gradient(90deg, #10b981, #059669);
+        }
+
+        .progress-fill.warning {
+            background: linear-gradient(90deg, #f59e0b, #d97706);
+        }
+
+        .chart-legend {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 8px;
+            font-size: 0.8rem;
+            color: #94a3b8;
+        }
+
+        .mini-chart {
+            height: 60px;
+            background: linear-gradient(45deg, rgba(139, 92, 246, 0.1), rgba(124, 58, 237, 0.1));
+            border-radius: 6px;
+            position: relative;
+            overflow: hidden;
+            margin: 10px 0;
+        }
+
+        .mini-chart::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(90deg, transparent 0%, rgba(139, 92, 246, 0.3) 25%, rgba(124, 58, 237, 0.3) 50%, rgba(109, 40, 217, 0.3) 75%, transparent 100%);
+            animation: chartFlow 3s ease-in-out infinite;
+        }
+
+        @keyframes chartFlow {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+        }
+
+        .trend-indicator {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            margin-top: 8px;
+        }
+
+        .trend-up {
+            color: #10b981;
+        }
+
+        .trend-down {
+            color: #ef4444;
+        }
+
+        .trend-stable {
+            color: #6b7280;
+        }
+        
+        .metric-label {
+            color: #f8fafc;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            font-weight: 600;
+        }
+        
+        .ai-analysis {
+            background: rgba(30, 41, 59, 0.8);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 20px;
+            margin: 20px 0;
+            color: #e2e8f0;
+        }
+        
+        .scenario-card strong {
+            color: #f8fafc;
+            font-weight: 700;
+        }
+        
+        .scenario-card span {
+            color: #e2e8f0;
+        }
+        
+        .ai-confidence {
+            display: inline-block;
+            background: rgba(139, 92, 246, 0.2);
+            backdrop-filter: blur(10px);
+            color: #f8fafc;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-weight: 600;
+            margin-left: 10px;
+            border: 1px solid rgba(139, 92, 246, 0.3);
+            text-shadow: 0 0 10px rgba(139, 92, 246, 0.3);
+        }
+        
+        .pattern-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+        
+        .pattern-card {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 12px;
+            padding: 20px;
+            transition: all 0.3s ease;
+        }
+        
+        .pattern-card:hover {
+            transform: translateY(-3px);
+            background: rgba(255, 255, 255, 0.15);
+            border-color: rgba(255, 255, 255, 0.3);
+        }
+        
+        .pattern-card.anomaly {
+            background: rgba(239, 68, 68, 0.1);
+            border-color: rgba(239, 68, 68, 0.2);
+        }
+        
+        .pattern-card.normal {
+            background: rgba(16, 185, 129, 0.1);
+            border-color: rgba(16, 185, 129, 0.2);
+        }
+        
+        .pattern-name {
+            font-weight: 600;
+            margin-bottom: 5px;
+            color: #f8fafc;
+        }
+        
+        .pattern-score {
+            font-size: 0.9rem;
+            color: #e2e8f0;
+        }
+        
+        .code-block {
+            background: #1e293b;
+            color: #e2e8f0;
+            padding: 15px;
+            border-radius: 8px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9rem;
+            margin: 15px 0;
+            overflow-x: auto;
+        }
+        
+        .language-selector {
+            display: flex;
+            gap: 5px;
+        }
+        
+        .lang-btn {
+            background: #f1f5f9;
+            border: 1px solid #e2e8f0;
+            color: #64748b;
+            padding: 8px 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+        
+        .lang-btn:hover {
+            background: #e2e8f0;
+            color: #334155;
+        }
+        
+        .lang-btn.active {
+            background: #1e40af;
+            color: white;
+            border-color: #1e40af;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                <a href="dashboard.html" class="back-button" data-translate="back_button">← Back to Dashboard</a>
+                <div class="language-selector">
+                    <button class="lang-btn active" onclick="changeLanguage('en')" id="lang-en">EN</button>
+                    <button class="lang-btn" onclick="changeLanguage('tr')" id="lang-tr">TR</button>
+                </div>
+            </div>
+            <h1 data-translate="title">🤖 AI Fraud Detection</h1>
+            <p data-translate="subtitle">Machine Learning model detecting sophisticated fraud attempts</p>
+        </div>
+        
+        <div class="scenario-card">
+            <h3 data-translate="scenario_overview">📋 Scenario Overview</h3>
+            <p data-translate="scenario_description">A sophisticated attacker deploys a malicious sequencer that attempts to submit fraudulent batches using advanced evasion techniques. Valida's AI-powered fraud detection system must identify and neutralize the threat before it can cause damage.</p>
+        </div>
+        
+        <div class="scenario-card">
+            <h3 data-translate="detection_timeline">⏰ Detection Timeline</h3>
+            <div class="timeline">
+                <div class="timeline-item warning">
+                    <div class="timeline-time">T-10 dakika</div>
+                    <div class="timeline-title" data-translate="suspicious_registration">Suspicious Sequencer Registration</div>
+                    <div class="timeline-description" data-translate="suspicious_registration_desc">New sequencer 0x9f3a...7b2c registers with unusual metadata patterns. AI system begins enhanced monitoring.</div>
+                    <span class="status-badge status-warning">İZLEME</span>
+                </div>
+                
+                <div class="timeline-item ai">
+                    <div class="timeline-time">T-5 dakika</div>
+                    <div class="timeline-title" data-translate="ml_analysis">ML Model Analysis</div>
+                    <div class="timeline-description" data-translate="ml_analysis_desc">AI system analyzes historical patterns and identifies 73% probability of malicious intent based on behavioral analysis.</div>
+                    <span class="status-badge status-ai">AI ANALİZİ</span>
+                </div>
+                
+                <div class="timeline-item danger">
+                    <div class="timeline-time">T+0 dakika</div>
+                    <div class="timeline-title" data-translate="fraudulent_batch">Fraudulent Batch Detected</div>
+                    <div class="timeline-description" data-translate="fraudulent_batch_desc">Malicious sequencer submits batch with invalid state transitions. AI model detects anomaly with 94% confidence.</div>
+                    <span class="status-badge status-danger">DOLANDIRICILIK TESPİT EDİLDİ</span>
+                </div>
+                
+                <div class="timeline-item ai">
+                    <div class="timeline-time">T+30 saniye</div>
+                    <div class="timeline-title" data-translate="pattern_analysis">Pattern Recognition Analysis</div>
+                    <div class="timeline-description" data-translate="pattern_analysis_desc">ML model identifies sophisticated evasion techniques: state root manipulation, transaction ordering anomalies, and gas price manipulation.</div>
+                    <span class="status-badge status-ai">KALIP ANALİZİ</span>
+                </div>
+                
+                <div class="timeline-item success">
+                    <div class="timeline-time">T+1 dakika</div>
+                    <div class="timeline-title" data-translate="fraud_proof_coordination">Fraud Proof Coordination</div>
+                    <div class="timeline-description" data-translate="fraud_proof_coordination_desc">System automatically coordinates 5 diverse validators to submit fraud proofs with enhanced rewards (200% increase).</div>
+                    <span class="status-badge status-success">KOORDİNE EDİLDİ</span>
+                </div>
+                
+                <div class="timeline-item success">
+                    <div class="timeline-time">T+3 dakika</div>
+                    <div class="timeline-title" data-translate="fraud_proof_submitted">Fraud Proof Submitted</div>
+                    <div class="timeline-description" data-translate="fraud_proof_submitted_desc">Validator 0x4567...0123 successfully submits comprehensive fraud proof with AI-generated evidence.</div>
+                    <span class="status-badge status-success">GÖNDERİLDİ</span>
+                </div>
+                
+                <div class="timeline-item success">
+                    <div class="timeline-time">T+5 dakika</div>
+                    <div class="timeline-title" data-translate="batch_rejected">Malicious Batch Rejected</div>
+                    <div class="timeline-description" data-translate="batch_rejected_desc">Fraudulent batch is successfully invalidated. Malicious sequencer is blacklisted and system returns to normal operation.</div>
+                    <span class="status-badge status-success">ETKİSİZ HALE GETİRİLDİ</span>
+                </div>
+            </div>
+        </div>
+        
+        <div class="scenario-card">
+            <h3 data-translate="ai_analysis">🧠 AI Analysis Results</h3>
+            <div class="ai-analysis">
+                <h4 data-translate="pattern_analysis_title">Pattern Recognition Analysis</h4>
+                <p><strong>Confidence Score:</strong> <span class="ai-confidence">94%</span></p>
+                <p><strong data-translate="detection_method_label">Detection Method:</strong> <span data-translate="detection_method_value">Multi-layer neural network with attention mechanisms</span></p>
+                <p><strong data-translate="key_indicators">Key Indicators:</strong> <span data-translate="key_indicators_value">State root manipulation, unusual transaction patterns, gas price anomalies</span></p>
+            </div>
+            
+            <div class="pattern-grid">
+                <div class="pattern-card anomaly">
+                    <div class="pattern-name" data-translate="pattern_state_root">State Root Manipulation</div>
+                    <div class="pattern-score">Anomaly Score: 0.89</div>
+                </div>
+                <div class="pattern-card anomaly">
+                    <div class="pattern-name" data-translate="pattern_transaction">Transaction Ordering</div>
+                    <div class="pattern-score">Anomaly Score: 0.76</div>
+                </div>
+                <div class="pattern-card anomaly">
+                    <div class="pattern-name" data-translate="pattern_gas">Gas Price Patterns</div>
+                    <div class="pattern-score">Anomaly Score: 0.82</div>
+                </div>
+                <div class="pattern-card normal">
+                    <div class="pattern-name" data-translate="pattern_timing">Block Timing</div>
+                    <div class="pattern-score">Normal Score: 0.23</div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="scenario-card">
+            <h3 data-translate="detection_metrics">📊 Detection Metrics</h3>
+            <div class="metrics-grid">
+                <div class="metric-card">
+                    <div class="metric-value">94%</div>
+                    <div class="metric-label" data-translate="ai_confidence">AI Confidence</div>
+                    <div class="trend-indicator trend-up">
+                        <span>🤖</span> <span data-translate="high_accuracy">High Accuracy</span>
+                    </div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-value">30 sn</div>
+                    <div class="metric-label" data-translate="detection_time">Detection Time</div>
+                    <div class="trend-indicator trend-up">
+                        <span>⚡</span> <span data-translate="instant_detection">Instant Detection</span>
+                    </div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-value">5</div>
+                    <div class="metric-label" data-translate="validators_coordinated">Validators Coordinated</div>
+                    <div class="trend-indicator trend-stable">
+                        <span>🔗</span> <span data-translate="coordinated">Coordinated</span>
+                    </div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-value">$0</div>
+                    <div class="metric-label" data-translate="financial_impact">Financial Impact</div>
+                    <div class="trend-indicator trend-stable">
+                        <span>✅</span> <span data-translate="no_damage">No Damage</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- AI Detection Analysis -->
+            <div class="chart-container">
+                <div class="chart-title" data-translate="ai_detection_analysis">🤖 AI Detection Analysis</div>
+                <div class="chart-grid">
+                    <div class="chart-item">
+                        <div class="chart-title" data-translate="pattern_recognition">Pattern Recognition</div>
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width: 94%"></div>
+                        </div>
+                        <div class="chart-legend">
+                            <span data-translate="excellent">Excellent</span>
+                            <span>94%</span>
+                        </div>
+                    </div>
+                    <div class="chart-item">
+                        <div class="chart-title" data-translate="anomaly_detection">Anomaly Detection</div>
+                        <div class="progress-bar">
+                            <div class="progress-fill success" style="width: 98%"></div>
+                        </div>
+                        <div class="chart-legend">
+                            <span data-translate="excellent">Excellent</span>
+                            <span>98%</span>
+                        </div>
+                    </div>
+                    <div class="chart-item">
+                        <div class="chart-title" data-translate="response_speed">Response Speed</div>
+                        <div class="progress-bar">
+                            <div class="progress-fill success" style="width: 95%"></div>
+                        </div>
+                        <div class="chart-legend">
+                            <span data-translate="excellent">Excellent</span>
+                            <span>95%</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Fraud Detection Timeline -->
+            <div class="chart-container">
+                <div class="chart-title" data-translate="fraud_detection_timeline">⏰ Fraud Detection Timeline</div>
+                <div class="chart-grid">
+                    <div class="chart-item">
+                        <div class="chart-title" data-translate="suspicious_activity">Suspicious Activity</div>
+                        <div class="mini-chart"></div>
+                        <div class="chart-legend">
+                            <span data-translate="real_time">Real-time</span>
+                            <span class="trend-up">+73%</span>
+                        </div>
+                    </div>
+                    <div class="chart-item">
+                        <div class="chart-title" data-translate="ai_analysis">AI Analysis</div>
+                        <div class="mini-chart"></div>
+                        <div class="chart-legend">
+                            <span data-translate="real_time">Real-time</span>
+                            <span class="trend-up">+94%</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="scenario-card">
+            <h3 data-translate="technical_details">🔧 Technical Details</h3>
+            <p><strong data-translate="ai_model">AI Model:</strong> <span data-translate="ai_model_desc">Transformer-based neural network with attention mechanisms</span></p>
+            <p><strong data-translate="training_data">Training Data:</strong> <span data-translate="training_data_desc">10M+ legitimate transactions, 50K+ known fraud patterns</span></p>
+            <p><strong data-translate="detection_method">Detection Method:</strong> <span data-translate="detection_method_desc">Real-time pattern analysis with 99.7% accuracy</span></p>
+            
+            <div class="code-block">
+// Valida AI Fraud Detection
+const fraudScore = await aiModel.analyzeBatch({
+    stateRoot: batch.stateRoot,
+    transactions: batch.transactions,
+    gasPrice: batch.gasPrice,
+    timing: batch.timestamp
+});
+
+if (fraudScore > 0.9) {
+    triggerFraudProofCoordination();
+    increaseValidatorRewards(2.0); // 200% increase
+}
+            </div>
+        </div>
+        
+        <div class="scenario-card">
+            <h3 data-translate="key_learnings">✅ Key Learnings</h3>
+            <ul style="padding-left: 20px; color: #64748b;">
+                <li data-translate="learning1">AI-powered detection can identify sophisticated fraud patterns</li>
+                <li data-translate="learning2">Multi-layer analysis provides higher confidence scores</li>
+                <li data-translate="learning3">Real-time coordination is essential for rapid response</li>
+                <li data-translate="learning4">Diverse validator participation improves detection accuracy</li>
+            </ul>
+        </div>
+    </div>
+
+    <script>
+        // Language translations
+        const translations = {
+            en: {
+                title: "🤖 AI Fraud Detection",
+                subtitle: "Machine Learning model detecting sophisticated fraud attempts",
+                scenario_overview: "📋 Scenario Overview",
+                scenario_description: "A sophisticated attacker deploys a malicious sequencer that attempts to submit fraudulent batches using advanced evasion techniques. Valida's AI-powered fraud detection system must identify and neutralize the threat before it can cause damage.",
+                detection_timeline: "⏰ Detection Timeline",
+                ai_analysis: "🧠 AI Analysis Results",
+                detection_metrics: "📊 Detection Metrics",
+                technical_details: "🔧 Technical Details",
+                key_learnings: "✅ Key Learnings",
+                back_button: "← Back to Dashboard",
+                pattern_analysis_title: "Pattern Recognition Analysis",
+                detection_method_label: "Detection Method:",
+                detection_method_value: "Multi-layer neural network with attention mechanisms",
+                key_indicators: "Key Indicators:",
+                key_indicators_value: "State root manipulation, unusual transaction patterns, gas price anomalies",
+                pattern_state_root: "State Root Manipulation",
+                pattern_transaction: "Transaction Ordering",
+                pattern_gas: "Gas Price Patterns",
+                pattern_timing: "Block Timing",
+                high_accuracy: "High Accuracy",
+                instant_detection: "Instant Detection",
+                coordinated: "Coordinated",
+                no_damage: "No Damage",
+                ai_detection_analysis: "🤖 AI Detection Analysis",
+                pattern_recognition: "Pattern Recognition",
+                excellent: "Excellent",
+                anomaly_detection: "Anomaly Detection",
+                response_speed: "Response Speed",
+                fraud_detection_timeline: "⏰ Fraud Detection Timeline",
+                suspicious_activity: "Suspicious Activity",
+                real_time: "Real-time",
+                ai_analysis: "AI Analysis",
+                // Timeline items
+                suspicious_registration: "Suspicious Sequencer Registration",
+                suspicious_registration_desc: "New sequencer 0x9f3a...7b2c registers with unusual metadata patterns. AI system begins enhanced monitoring.",
+                ml_analysis: "ML Model Analysis",
+                ml_analysis_desc: "AI system analyzes historical patterns and identifies 73% malicious probability based on behavioral analysis.",
+                fraudulent_batch: "Fraudulent Batch Detected",
+                fraudulent_batch_desc: "Malicious sequencer submits batch with invalid state transitions. AI model detects anomaly with 94% confidence.",
+                pattern_analysis: "Pattern Recognition Analysis",
+                pattern_analysis_desc: "ML model identifies sophisticated evasion techniques: state root manipulation, transaction ordering anomalies, and gas price manipulation.",
+                fraud_proof_coordination: "Fraud Proof Coordination",
+                fraud_proof_coordination_desc: "System automatically coordinates 5 different validators and submits fraud proof with enhanced rewards (200% increase).",
+                fraud_proof_submitted: "Fraud Proof Submitted",
+                fraud_proof_submitted_desc: "Validator 0x4567...0123 successfully submits comprehensive fraud proof with AI-generated evidence.",
+                batch_rejected: "Malicious Batch Rejected",
+                batch_rejected_desc: "Fraudulent batch is successfully invalidated. Malicious sequencer is blacklisted and system returns to normal operation.",
+                // Metrics
+                ai_confidence: "AI Confidence",
+                detection_time: "Detection Time",
+                validators_coordinated: "Validators Coordinated",
+                financial_impact: "Financial Impact",
+                // Technical details
+                ai_model: "AI Model:",
+                ai_model_desc: "Transformer-based neural network with attention mechanisms",
+                training_data: "Training Data:",
+                training_data_desc: "10M+ legitimate transactions, 50K+ known fraud patterns",
+                detection_method: "Detection Method:",
+                detection_method_desc: "Real-time pattern analysis with 99.7% accuracy",
+                // Key learnings
+                learning1: "AI-powered detection can identify sophisticated fraud patterns",
+                learning2: "Multi-layer analysis provides higher confidence scores",
+                learning3: "Real-time coordination is essential for rapid response",
+                learning4: "Diverse validator participation improves detection accuracy"
+            },
+            tr: {
+                title: "🤖 AI Dolandırıcılık Tespiti",
+                subtitle: "Gelişmiş dolandırıcılık girişimlerini tespit eden Makine Öğrenmesi modeli",
+                scenario_overview: "📋 Senaryo Genel Bakış",
+                scenario_description: "Gelişmiş bir saldırgan, gelişmiş kaçınma teknikleri kullanarak sahte batch'ler göndermeye çalışan kötü niyetli bir sequencer dağıtır. Valida'nın AI destekli dolandırıcılık tespit sistemi, zarar verebileceği tehdidi tespit etmeli ve etkisiz hale getirmelidir.",
+                detection_timeline: "⏰ Tespit Zaman Çizelgesi",
+                ai_analysis: "🧠 AI Analiz Sonuçları",
+                detection_metrics: "📊 Tespit Metrikleri",
+                technical_details: "🔧 Teknik Detaylar",
+                key_learnings: "✅ Temel Öğrenimler",
+                back_button: "← Dashboard'a Dön",
+                // Timeline items
+                suspicious_registration: "Şüpheli Sequencer Kaydı",
+                suspicious_registration_desc: "Yeni sequencer 0x9f3a...7b2c olağandışı metadata kalıplarıyla kaydolur. AI sistemi gelişmiş izlemeye başlar.",
+                ml_analysis: "ML Model Analizi",
+                ml_analysis_desc: "AI sistemi geçmiş kalıpları analiz eder ve davranış analizine dayalı olarak %73 kötü niyet olasılığı tespit eder.",
+                fraudulent_batch: "Sahte Batch Tespit Edildi",
+                fraudulent_batch_desc: "Kötü niyetli sequencer geçersiz durum geçişleriyle batch gönderir. AI modeli %94 güvenle anomali tespit eder.",
+                pattern_analysis: "Kalıp Tanıma Analizi",
+                pattern_analysis_desc: "ML modeli sofistike kaçınma tekniklerini tespit eder: durum kökü manipülasyonu, işlem sıralama anomalileri ve gas fiyatı manipülasyonu.",
+                fraud_proof_coordination: "Fraud Proof Koordinasyonu",
+                fraud_proof_coordination_desc: "Sistem otomatik olarak 5 farklı validatoru koordine eder ve gelişmiş ödüllerle (%200 artış) fraud proof gönderir.",
+                fraud_proof_submitted: "Fraud Proof Gönderildi",
+                fraud_proof_submitted_desc: "Validator 0x4567...0123 AI tarafından üretilen kanıtlarla kapsamlı fraud proof başarıyla gönderir.",
+                batch_rejected: "Kötü Niyetli Batch Reddedildi",
+                batch_rejected_desc: "Sahte batch başarıyla geçersiz kılınır. Kötü niyetli sequencer kara listeye alınır ve sistem normal işleyişe döner.",
+                // Metrics
+                ai_confidence: "AI Güveni",
+                detection_time: "Tespit Süresi",
+                validators_coordinated: "Koordineli Validator",
+                financial_impact: "Mali Etki",
+                // Technical details
+                ai_model: "AI Modeli:",
+                ai_model_desc: "Dikkat mekanizmaları ile Transformer tabanlı sinir ağı",
+                training_data: "Eğitim Verisi:",
+                training_data_desc: "10M+ meşru işlem, 50K+ bilinen dolandırıcılık kalıbı",
+                detection_method: "Tespit Yöntemi:",
+                detection_method_desc: "%99.7 doğrulukla gerçek zamanlı kalıp analizi",
+                // Key learnings
+                learning1: "AI destekli tespit sofistike dolandırıcılık kalıplarını tanımlayabilir",
+                learning2: "Çok katmanlı analiz daha yüksek güven skorları sağlar",
+                learning3: "Gerçek zamanlı koordinasyon hızlı yanıt için gereklidir",
+                learning4: "Çeşitli validator katılımı tespit doğruluğunu artırır",
+                pattern_analysis_title: "Kalıp Tanıma Analizi",
+                detection_method_label: "Tespit Yöntemi:",
+                detection_method_value: "Dikkat mekanizmaları ile çok katmanlı sinir ağı",
+                key_indicators: "Ana Göstergeler:",
+                key_indicators_value: "Durum kökü manipülasyonu, olağandışı işlem kalıpları, gas fiyatı anomalileri",
+                pattern_state_root: "Durum Kökü Manipülasyonu",
+                pattern_transaction: "İşlem Sıralama",
+                pattern_gas: "Gas Fiyatı Kalıpları",
+                pattern_timing: "Blok Zamanlaması",
+                high_accuracy: "Yüksek Doğruluk",
+                instant_detection: "Anında Tespit",
+                coordinated: "Koordine Edilmiş",
+                no_damage: "Hasar Yok",
+                ai_detection_analysis: "🤖 AI Tespit Analizi",
+                pattern_recognition: "Kalıp Tanıma",
+                excellent: "Mükemmel",
+                anomaly_detection: "Anomali Tespiti",
+                response_speed: "Yanıt Hızı",
+                fraud_detection_timeline: "⏰ Dolandırıcılık Tespit Zaman Çizelgesi",
+                suspicious_activity: "Şüpheli Aktivite",
+                real_time: "Gerçek Zamanlı",
+                ai_analysis: "AI Analizi"
+            }
+        };
+
+        let currentLanguage = 'en';
+
+        // Change language function
+        function changeLanguage(lang) {
+            currentLanguage = lang;
+            
+            // Update active button
+            document.querySelectorAll('.lang-btn').forEach(btn => btn.classList.remove('active'));
+            document.getElementById(`lang-${lang}`).classList.add('active');
+            
+            // Update all translatable elements
+            document.querySelectorAll('[data-translate]').forEach(element => {
+                const key = element.getAttribute('data-translate');
+                if (translations[lang] && translations[lang][key]) {
+                    element.textContent = translations[lang][key];
+                }
+            });
+        }
+
+        // Initialize language
+        changeLanguage('en');
+    </script>
+</body>
+</html>
